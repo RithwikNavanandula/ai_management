@@ -4,12 +4,13 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useDetectionStore } from '@/stores/useDetectionStore';
 import {
     LayoutDashboard, Video, BarChart3, Package, Users, Scan, Truck, Film, Settings,
-    ChevronLeft, ChevronRight, Circle, X, FileVideo
+    ChevronLeft, ChevronRight, Circle, X, FileVideo, Camera
 } from 'lucide-react';
 
 const navigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
     { name: 'Video Analysis', href: '/video-analysis', icon: FileVideo },
+    { name: 'Cameras', href: '/cameras', icon: Camera },
     { name: 'Analytics', href: '/analytics', icon: BarChart3 },
     { name: 'Inventory', href: '/inventory', icon: Package },
     { name: 'Faces', href: '/faces', icon: Users },

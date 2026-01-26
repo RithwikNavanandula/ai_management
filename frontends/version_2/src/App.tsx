@@ -14,6 +14,7 @@ const Scanner = lazy(() => import('@/pages/Scanner'));
 const Trucks = lazy(() => import('@/pages/Trucks'));
 const Compression = lazy(() => import('@/pages/Compression'));
 const VideoAnalysis = lazy(() => import('@/pages/VideoAnalysis'));
+const Cameras = lazy(() => import('@/pages/Cameras'));
 const Settings = lazy(() => import('@/pages/Settings'));
 
 const queryClient = new QueryClient({
@@ -56,6 +57,7 @@ function AppRoutes() {
         <Route path="trucks" element={<Suspense fallback={<PageLoader />}><Trucks /></Suspense>} />
         <Route path="compression" element={<Suspense fallback={<PageLoader />}><Compression /></Suspense>} />
         <Route path="video-analysis" element={<Suspense fallback={<PageLoader />}><VideoAnalysis /></Suspense>} />
+        <Route path="cameras" element={<Suspense fallback={<PageLoader />}><Cameras /></Suspense>} />
         <Route path="settings" element={<Suspense fallback={<PageLoader />}><Settings /></Suspense>} />
       </Route>
     </Routes>
