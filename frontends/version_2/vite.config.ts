@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 export default defineConfig({
-  base: '/ai_cctv/',  // GitHub Pages repo name
+  base: '/ai_management/',  // GitHub Pages repo name
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
