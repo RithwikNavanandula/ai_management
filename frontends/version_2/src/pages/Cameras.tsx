@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import {
     Camera, Video, Search, X, Loader2, User,
     Pause, MoreVertical, WifiOff,
-    Maximize2, Volume2
+    Maximize2, Volume2, Pencil, Trash2
 } from 'lucide-react';
 
 // Mock camera data
@@ -20,6 +20,15 @@ const MOCK_CAMERAS = [
     { id: 6, name: 'Back Exit', location: 'Building A', status: 'online', ip: '192.168.1.106', fps: 25 },
 ];
 
+interface CameraData {
+    id: number;
+    name: string;
+    location: string;
+    status: string;
+    ip: string;
+    fps: number;
+}
+
 interface SearchResult {
     cameraId: number;
     cameraName: string;
@@ -29,13 +38,19 @@ interface SearchResult {
 }
 
 export default function Cameras() {
-    const [cameras] = useState(MOCK_CAMERAS);
+    const [cameras, setCameras] = useState<CameraData[]>(MOCK_CAMERAS);
     const [selectedCamera, setSelectedCamera] = useState<number | null>(null);
     const [showSearchModal, setShowSearchModal] = useState(false);
     const [searchImage, setSearchImage] = useState<string | null>(null);
     const [isSearching, setIsSearching] = useState(false);
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Dropdown & Edit state
+    const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+    const [editingCamera, setEditingCamera] = useState<CameraData | null>(null);
+    const [editName, setEditName] = useState('');
+    const [editLocation, setEditLocation] = useState('');
 
     const handleSearchClick = () => {
         setShowSearchModal(true);
@@ -75,6 +90,30 @@ export default function Cameras() {
         setSearchResults(mockResults);
         setIsSearching(false);
         toast.success(`Found ${mockResults.length} matches across cameras`);
+    };
+
+    const handleEditCamera = (camera: CameraData) => {
+        setEditingCamera(camera);
+        setEditName(camera.name);
+        setEditLocation(camera.location);
+        setOpenDropdown(null);
+    };
+
+    const handleSaveEdit = () => {
+        if (!editingCamera) return;
+        setCameras(cameras.map(c =>
+            c.id === editingCamera.id
+                ? { ...c, name: editName, location: editLocation }
+                : c
+        ));
+        toast.success(`Camera "${editName}" updated`);
+        setEditingCamera(null);
+    };
+
+    const handleDeleteCamera = (camera: CameraData) => {
+        setCameras(cameras.filter(c => c.id !== camera.id));
+        toast.success(`Camera "${camera.name}" deleted`);
+        setOpenDropdown(null);
     };
 
     const onlineCount = cameras.filter(c => c.status === 'online').length;
@@ -170,9 +209,43 @@ export default function Cameras() {
                                         <p className="text-xs text-muted-foreground mt-0.5">{camera.location}</p>
                                         <p className="text-xs text-muted-foreground font-mono">{camera.ip}</p>
                                     </div>
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-8 w-8 p-0 relative"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setOpenDropdown(openDropdown === camera.id ? null : camera.id);
+                                        }}
+                                    >
                                         <MoreVertical className="h-4 w-4" />
                                     </Button>
+
+                                    {/* Dropdown Menu */}
+                                    {openDropdown === camera.id && (
+                                        <div className="absolute right-0 top-full mt-1 z-20 bg-card border rounded-lg shadow-lg py-1 min-w-[140px]">
+                                            <button
+                                                className="w-full px-3 py-2 text-sm text-left hover:bg-muted flex items-center gap-2"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditCamera(camera);
+                                                }}
+                                            >
+                                                <Pencil className="h-4 w-4" />
+                                                Edit Camera
+                                            </button>
+                                            <button
+                                                className="w-full px-3 py-2 text-sm text-left hover:bg-muted flex items-center gap-2 text-destructive"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDeleteCamera(camera);
+                                                }}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                                Delete Camera
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </CardContent>
                         </Card>
@@ -280,6 +353,53 @@ export default function Cameras() {
                                     </div>
                                 </div>
                             )}
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+
+            {/* Edit Camera Modal */}
+            {editingCamera && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                    <Card className="w-full max-w-md mx-4">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="flex items-center gap-2">
+                                <Pencil className="h-5 w-5" />
+                                Edit Camera
+                            </CardTitle>
+                            <Button variant="ghost" size="sm" onClick={() => setEditingCamera(null)}>
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Camera Name</label>
+                                <input
+                                    type="text"
+                                    value={editName}
+                                    onChange={(e) => setEditName(e.target.value)}
+                                    className="w-full px-3 py-2 bg-muted border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    placeholder="Camera name"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Location</label>
+                                <input
+                                    type="text"
+                                    value={editLocation}
+                                    onChange={(e) => setEditLocation(e.target.value)}
+                                    className="w-full px-3 py-2 bg-muted border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    placeholder="Location"
+                                />
+                            </div>
+                            <div className="flex gap-2 pt-2">
+                                <Button variant="outline" className="flex-1" onClick={() => setEditingCamera(null)}>
+                                    Cancel
+                                </Button>
+                                <Button className="flex-1" onClick={handleSaveEdit}>
+                                    Save Changes
+                                </Button>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
